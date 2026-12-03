@@ -81,6 +81,7 @@ const readJson = async (response) => {
   if (!response.ok) throw new Error(data.error || "Yêu cầu không thành công.");
   return data;
 };
+
 const api = (path, options) =>
   fetch(`/api/admin/${path}`, {
     credentials: "same-origin",
@@ -94,49 +95,6 @@ const asBase64 = (file) =>
     reader.onerror = () => reject(new Error("Không đọc được ảnh."));
     reader.readAsDataURL(file);
   });
-const draftKeys = [
-  "text",
-  "buttons",
-  "theme",
-  "layout",
-  "sliders",
-  "certificates",
-  "mediaDraft",
-  "replacements",
-  "autoReplacements",
-  "deletes",
-  "uploads",
-];
-const sameDraft = (left, right) =>
-  draftKeys.every((key) => left[key] === right[key]);
-const changedLeaves = (before, after, path = "") => {
-  if (before === after) return [];
-  if (
-    before &&
-    after &&
-    !Array.isArray(before) &&
-    !Array.isArray(after) &&
-    typeof before === "object" &&
-    typeof after === "object"
-  ) {
-    return [
-      ...new Set([...Object.keys(before), ...Object.keys(after)]),
-    ].flatMap((key) =>
-      changedLeaves(before[key], after[key], `${path}.${key}`),
-    );
-  }
-  return [path];
-};
-const mergeableEdit = (before, after) => {
-  const changed = draftKeys.filter((key) => before[key] !== after[key]);
-  if (
-    changed.length !== 1 ||
-    !["text", "buttons", "theme", "mediaDraft"].includes(changed[0])
-  )
-    return null;
-  const leaves = changedLeaves(before[changed[0]], after[changed[0]]);
-  return leaves.length === 1 ? `${changed[0]}${leaves[0]}` : null;
-};
 
 export default function AdminPage() {
   const uploadButtonRef = useRef(null);
@@ -382,8 +340,6 @@ export default function AdminPage() {
   };
   const logout = async () => {
     await api("logout", { method: "POST" }).catch(() => {});
-    releaseAllPreviews();
-    resetHistory();
     setState(null);
     setPhase("login");
     setPin("");
@@ -441,9 +397,11 @@ export default function AdminPage() {
           title: originalFile.name.replace(/\.[^.]+$/, ""),
         });
       }
-      next.forEach((item) => previewUrlsRef.current.add(item.preview));
       setUploads((items) => [
-        ...items.filter((item) => item.id !== previousUploadId),
+        ...items.filter((item) => {
+          if (item.id === previousUploadId) URL.revokeObjectURL(item.preview);
+          return item.id !== previousUploadId;
+        }),
         ...next,
       ]);
       if (sliderSlot && next[0])
@@ -484,7 +442,12 @@ export default function AdminPage() {
     const replacedOldIds = Object.keys(replacements).filter(
       (oldId) => replacements[oldId] === id,
     );
-    setUploads((items) => items.filter((item) => item.id !== id));
+    setUploads((items) =>
+      items.filter((item) => {
+        if (item.id === id) URL.revokeObjectURL(item.preview);
+        return item.id !== id;
+      }),
+    );
     setReplacements((old) =>
       Object.fromEntries(
         Object.entries(old).filter(([, target]) => target !== id),
@@ -749,12 +712,6 @@ export default function AdminPage() {
       JSON.stringify(buttonsDraft[id]) !==
       JSON.stringify(withButtons(state?.content.buttons)[id]),
   );
-  const changedTheme =
-    JSON.stringify(themeDraft) !==
-    JSON.stringify(normalizeTheme(state?.content.theme));
-  const changedLayout =
-    JSON.stringify(layoutDraft) !==
-    JSON.stringify(state?.content.layout || { sections: {}, items: {} });
   const changedSlides = [
     ...new Set([
       ...Object.keys(sliderDraft),
@@ -808,8 +765,6 @@ export default function AdminPage() {
     changedButtons.length +
     changedSlides.length +
     Number(changedCertificates) +
-    Number(changedTheme) +
-    Number(changedLayout) +
     uploads.length +
     deletes.length +
     Object.keys(replacements).length +
@@ -984,12 +939,6 @@ export default function AdminPage() {
             onClick={() => setTab("media")}
           >
             Hình ảnh
-          </button>
-          <button
-            className={tab === "colors" ? "active" : ""}
-            onClick={() => setTab("colors")}
-          >
-            Màu sắc
           </button>
           <button
             className={tab === "preview" ? "active" : ""}
@@ -1480,17 +1429,8 @@ export default function AdminPage() {
             sliderImages={sliderDraft}
             replacements={previewReplacements}
             media={media}
-            theme={themeDraft}
-            layout={layoutDraft}
             readOnly
           />
-          <h3>Màu sắc và bố cục</h3>
-          <p>
-            {changedTheme ? "Bảng màu đã chỉnh sửa. " : ""}
-            {changedLayout
-              ? "Thứ tự khối hoặc mục đã chỉnh sửa."
-              : "Không có thay đổi bố cục mới."}
-          </p>
           <h3>Nút ({previewButtons.length})</h3>
           {previewButtons.map((id) => (
             <div className="admin-preview-row" key={id}>
@@ -1603,22 +1543,6 @@ export default function AdminPage() {
               : "Draft và Published đã đồng bộ"}
         </span>
         <div className="admin-publish-actions">
-          <button
-            type="button"
-            className="admin-undo-button"
-            onClick={undoDraft}
-            disabled={busy || !historyDepth}
-          >
-            ↶ Hoàn tác bước trước
-          </button>
-          <button
-            type="button"
-            className="admin-reset-button"
-            onClick={restoreAllDraft}
-            disabled={busy || !changes}
-          >
-            Khôi phục tất cả
-          </button>
           <button type="button" onClick={saveDraft} disabled={busy || !changes}>
             {busy ? "Đang xử lý…" : "Lưu nháp"}
           </button>
