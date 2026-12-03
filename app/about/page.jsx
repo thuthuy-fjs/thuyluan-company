@@ -8,10 +8,12 @@ import AboutIntroSlider from "../components/about-intro-slider";
 import GalleryCategoryShowcase from "../components/gallery-category-showcase";
 import ProcessingSteps from "../components/processing-steps";
 import CoreValuesBoard from "../components/core-values-board";
+import OrderedMain from "../components/ordered-main";
+import { editorContent } from "../editor-content";
 export const metadata = { title: "Về Thúy Luân" };
 export default function AboutPage() {
   return (
-    <main id="top">
+    <OrderedMain id="top" page="about" order={editorContent.layout?.sections?.about}>
       <PageIntro
         eyebrow="VỀ THÚY LUÂN"
         title={
@@ -24,7 +26,7 @@ export default function AboutPage() {
       >
         {pageText["about.intro.description"]}
       </PageIntro>
-      <section className="about-intro wrap">
+      <section className="about-intro wrap" data-layout-section="intro" data-theme-block="about.intro">
         <AboutIntroSlider />
         <div>
           <Eyebrow>CHẤT LƯỢNG TẠO NÊN THƯƠNG HIỆU</Eyebrow>
@@ -59,7 +61,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="org-chart wrap" aria-labelledby="org-chart-title">
+      <section className="org-chart wrap" aria-labelledby="org-chart-title" data-layout-section="organization" data-theme-block="about.organization">
         <div className="core-values-heading">
           <Eyebrow editorId="about.organization.eyebrow">{pageText["about.organization.eyebrow"]}</Eyebrow>
           <h2 id="org-chart-title">
@@ -84,7 +86,7 @@ export default function AboutPage() {
           <figcaption>Mở ảnh để xem sơ đồ kích thước đầy đủ</figcaption>
         </figure>
       </section>
-      <section className="mission-vision wrap" aria-labelledby="mission-vision-title">
+      <section className="mission-vision wrap" aria-labelledby="mission-vision-title" data-layout-section="mission" data-theme-block="about.mission">
         <div className="mission-vision-heading">
           <h2 id="mission-vision-title">Sứ mệnh &amp; Tầm nhìn</h2>
         </div>
@@ -113,7 +115,7 @@ export default function AboutPage() {
           </article>
         </div>
       </section>
-      <section className="core-values wrap" aria-labelledby="core-values-title">
+      <section className="core-values wrap" aria-labelledby="core-values-title" data-layout-section="values" data-theme-block="about.values">
         <div className="core-values-heading">
           <Eyebrow>GIÁ TRỊ CỐT LÕI</Eyebrow>
           <h2 id="core-values-title" data-editor-id="about.values.heading">{pageText["about.values.heading"]}</h2>
@@ -127,6 +129,8 @@ export default function AboutPage() {
         id="quy-trinh-thiet-lap-bep"
         className="kitchen-layout wrap"
         aria-labelledby="kitchen-layout-title"
+        data-layout-section="kitchen"
+        data-theme-block="about.kitchen"
       >
         <div className="core-values-heading">
           <Eyebrow editorId="about.kitchen.eyebrow">{pageText["about.kitchen.eyebrow"]}</Eyebrow>
@@ -151,9 +155,9 @@ export default function AboutPage() {
           ))}
         </ol>
       </section>
-      <ProcessingSteps />
-      <Certifications />
-      <section className="section wrap gallery-section">
+      <ProcessingSteps layoutId="processing" themeBlock="about.processing" />
+      <Certifications layoutId="certificates" themeBlock="about.certificates" />
+      <section className="section wrap gallery-section" data-layout-section="gallery" data-theme-block="about.gallery">
         <div className="section-heading">
           <div>
             <Eyebrow>TỪ NHỮNG ĐIỀU THỰC TẾ</Eyebrow>
@@ -170,6 +174,6 @@ export default function AboutPage() {
         </div>
         <GalleryCategoryShowcase homePage />
       </section>
-    </main>
+    </OrderedMain>
   );
 }

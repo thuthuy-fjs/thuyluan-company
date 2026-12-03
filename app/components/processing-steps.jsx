@@ -2,9 +2,9 @@ import { ChevronDown } from "lucide-react";
 import { Eyebrow } from "./site";
 import { processingGroups, processingText } from "../processing-data";
 
-export default function ProcessingSteps() {
+export default function ProcessingSteps({ layoutId, themeBlock }) {
   return (
-    <section id="quy-trinh-che-bien" className="processing-section wrap" aria-labelledby="processing-title">
+    <section id="quy-trinh-che-bien" className="processing-section wrap" aria-labelledby="processing-title" data-layout-section={layoutId} data-theme-block={themeBlock}>
       <div className="processing-heading">
         <div>
           <Eyebrow>{processingText.eyebrow}</Eyebrow>

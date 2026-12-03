@@ -71,7 +71,14 @@ Với Workers Builds kết nối GitHub: **Build command** là `npm run build`, 
 
 ## Quản trị nội dung và hình ảnh
 
-Trang `/admin/` hiển thị trang thật trong khung desktop/mobile. Bấm chữ để sửa trực tiếp, bấm ảnh để tải tệp thay thế, bấm nút để chỉnh chữ hiển thị; liên kết của nút được giữ cố định trong mã nguồn. Danh sách trường vẫn có cho nội dung không chọn được trực tiếp. Ảnh PNG/JPG/WebP tối đa 4 MB/ảnh, 4 ảnh/lần lưu.
+Trang `/admin/` hiển thị trang thật trong khung desktop/mobile. Bấm chữ để sửa trực tiếp, bấm ảnh để tải tệp thay thế, bấm nút để chỉnh chữ hiển thị; liên kết của nút được giữ cố định trong mã nguồn. Bấm logo ở đầu trang trong tab **Nội dung** để chọn logo mới: ảnh mới thay logo cũ trong bản nháp, và nếu chọn lại trước khi lưu thì chỉ giữ logo mới nhất. Danh sách trường vẫn có cho nội dung không chọn được trực tiếp. Ảnh PNG/JPG/WebP tối đa 4 MB/ảnh, 4 ảnh/lần lưu.
+Trong tab **Nội dung**, kéo nhãn ⠿ trên section hoặc thẻ ngay trong bản xem trang để đổi thứ tự. Có thể chọn nhãn rồi chọn khối đích trên màn hình cảm ứng, hoặc dùng phím ↑ ↓ khi nhãn được chọn. Bấm chữ và ảnh để sửa như trước. Thứ tự mới được lưu cùng bản nháp.
+
+Thanh dưới cùng có **Hoàn tác bước trước** để lùi từng thao tác và **Khôi phục tất cả** để đưa mọi chỉnh sửa chưa lưu về lần **Lưu nháp** gần nhất. Áp dụng cho chữ, ảnh, màu, bố cục và thông tin ảnh; bấm hoàn tác ngay sau khi khôi phục tất cả sẽ lấy lại các chỉnh sửa vừa bỏ. Lịch sử thao tác chỉ nằm trong phiên trình duyệt hiện tại và được xóa khi lưu nháp hoặc xuất bản.
+
+Tab **Màu sắc** chỉnh bảng màu toàn trang và màu riêng của từng khối đã đăng ký. Màu của khối ghi đè màu chung; nút **Dùng màu chung** xóa ghi đè của từng màu. Nút **Khôi phục màu gốc của khối** xóa toàn bộ màu riêng của khối đang chọn, để khối dùng lại màu chung; nút khôi phục ở phần bảng màu toàn trang chỉ đặt lại màu chung. Admin cảnh báo khi màu chữ và nền quá gần nhau. Thứ tự section trên trang chủ, Giới thiệu và Dịch vụ cùng thứ tự các nhóm thẻ giải pháp, bài viết, giá trị cốt lõi, bước hợp tác và nhóm ảnh giới thiệu được chỉnh ngay trong tab **Nội dung**. Đầu trang, chân trang và phần mở đầu mỗi trang giữ vị trí cố định. Nhóm dùng trên nhiều trang sẽ đổi thứ tự đồng bộ. Màu và thứ tự dùng cùng quy trình **Lưu nháp → Xem trước → Xuất bản** với text và ảnh.
+
+Danh sách khối, nhóm mục và màu mặc định nằm ở `app/site-customization.js`. Dữ liệu quản trị lưu tại `app/editor-content.json` trong `theme.global`, `theme.blocks`, `layout.sections` và `layout.items`. Khi thêm section hoặc nhóm mục mới, đăng ký ID ổn định tại đây và gắn `data-layout-section`, `data-layout-group`, `data-layout-item`, `data-theme-block` vào phần tử hiển thị. API chỉ nhận mã màu hex 6 chữ số và ID đã đăng ký.
 
 Tab Hình ảnh lọc theo nhóm, mặc định là Suất ăn. Bấm Thêm ảnh để chọn tệp và nhóm trong popup; ảnh vừa thêm xuất hiện đầu danh sách để có thể đổi nhóm tiếp.
 Với ảnh đã có, bấm Thay tệp ảnh trên thẻ ảnh, chọn một ảnh mới có tỷ lệ phù hợp rồi lưu nháp. Mọi vị trí dùng ảnh cũ sẽ chuyển sang ảnh mới; tệp cũ được xóa khi xuất bản. Ảnh xem trước và ảnh tài liệu gốc là hai tệp riêng, cần thay từng tệp nếu muốn đổi cả hai.

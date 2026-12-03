@@ -18,7 +18,7 @@ export default async function ArticlePage({ params }) {
       <PageIntro eyebrow={article.category} title={article.title}>
         {article.excerpt}
       </PageIntro>
-      <div className="article-layout wrap">
+      <div className="article-layout wrap" data-theme-block="news.article">
         <article className="article-content">
           <img
             src={article.image}

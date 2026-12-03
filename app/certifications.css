@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid #e7d9c7;
   border-radius: 12px;
   text-align: left;
@@ -31,7 +31,7 @@
   aspect-ratio: 4 / 5;
   max-height: 360px;
   padding: 16px;
-  background: #fff;
+  background: var(--paper);
 }
 .certificate-preview > img {
   width: 100%;
@@ -59,7 +59,7 @@
 }
 .certificate-caption small {
   display: block;
-  color: #78634f;
+  color: var(--muted);
   font-size: 9px;
   line-height: 1.8;
 }
@@ -89,7 +89,7 @@
 }
 .certificate-modal {
   width: min(880px, calc(100vw - 30px));
-  background: #fff;
+  background: var(--paper);
 }
 .certificate-modal h2 {
   font-size: 24px;
@@ -103,7 +103,7 @@
   width: 100%;
   max-height: 64svh;
   object-fit: contain;
-  background: #fff;
+  background: var(--paper);
 }
 .certificate-pages {
   display: grid;
@@ -160,7 +160,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  background: #b7631a;
+  background: var(--brand-accent);
   border: 3px solid #fff;
   border-radius: 50%;
   color: #fff;
@@ -206,7 +206,7 @@
   min-width: 39px;
   height: 32px;
   border-radius: 13px;
-  background: #fff;
+  background: var(--paper);
   color: #0088dc;
   font:
     700 13px Arial,
@@ -220,7 +220,7 @@
   left: 7px;
   width: 9px;
   height: 8px;
-  background: #fff;
+  background: var(--paper);
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 .floating-zalo-label {
@@ -229,7 +229,7 @@
   top: 50%;
   transform: translateY(-50%);
   border-radius: 7px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   padding: 6px 11px;
   white-space: nowrap;

@@ -5,7 +5,7 @@ export default function PrivacyPage() {
   return (
     <main id="top">
       <PageIntro eyebrow="THÔNG TIN WEBSITE" title="Chính sách bảo mật" />
-      <article className="wrap legal-content">
+      <article className="wrap legal-content" data-theme-block="privacy.content">
         {[
           [
             "Thông tin bạn cung cấp",

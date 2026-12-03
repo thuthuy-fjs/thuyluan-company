@@ -85,7 +85,7 @@ export function Header() {
     };
   }, [open]);
   return (
-    <header ref={ref} className="site-header">
+    <header ref={ref} className="site-header" data-theme-block="shared.header">
       <div className="header-inner">
         <a href="/" className="brand" aria-label="Thúy Luân — Trang chủ">
           <img
@@ -160,7 +160,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-theme-block="shared.footer">
       <div className="footer-top">
         <div>
           <Eyebrow light>CÙNG NHAU TẠO NÊN GIÁ TRỊ</Eyebrow>
@@ -265,6 +265,7 @@ export function PageIntro({
     <section
       id="main"
       className={`page-intro wrap ${compact ? "compact" : ""}`}
+      data-theme-block="shared.pageIntro"
     >
       <div className="breadcrumbs">
         <a href="/">Trang chủ</a>

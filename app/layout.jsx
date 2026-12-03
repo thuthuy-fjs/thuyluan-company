@@ -5,6 +5,7 @@ import "./certifications.css";
 import { Header, Footer } from "./components/site";
 import FloatingContact from "./components/floating-contact";
 import { editableImage, editorContent } from "./editor-content";
+import { blockCss, themeStyle } from "./site-customization";
 
 export const metadata = {
   metadataBase: new URL(
@@ -29,7 +30,8 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
-      <body style={{ "--brand-button": editorContent.theme?.button || "#342719", "--brand-accent": editorContent.theme?.accent || "#b7742a" }}>
+      <body style={themeStyle(editorContent.theme)}>
+        <style id="site-block-colors" dangerouslySetInnerHTML={{ __html: blockCss(editorContent.theme?.blocks) }} />
         <a className="skip-link" href="#main">
           Đến nội dung chính
         </a>

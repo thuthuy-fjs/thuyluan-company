@@ -14,7 +14,7 @@
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -30,7 +30,7 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  background: #fff;
+  background: var(--paper);
 }
 .home-poster-card.featured .home-poster-frame {
   aspect-ratio: 1280 / 404;
@@ -90,7 +90,7 @@
 }
 .home-poster-modal {
   width: min(1100px, calc(100vw - 30px));
-  background: #fff;
+  background: var(--paper);
 }
 .home-poster-modal .modal-inner {
   padding: 20px;

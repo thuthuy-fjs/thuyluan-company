@@ -63,7 +63,7 @@
 .hero-contained .hero-origin {
   display: block;
   margin-top: 27px;
-  color: #78634f;
+  color: var(--muted);
   font-size: 9px;
   letter-spacing: 0;
   white-space: normal;
@@ -82,7 +82,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 26px;
-  background: #fffaf3;
+  background: var(--paper);
   box-shadow: 0 20px 48px #34271914;
 }
 .hero-slide {
@@ -114,7 +114,7 @@
 .hero-quality-card {
   width: 296px;
   padding: 20px 21px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid #f3e6d5;
   border-radius: 17px;
   box-shadow: 0 13px 25px #34271924;
@@ -155,7 +155,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #4a3120;
+  color: var(--ink);
 }
 .hero-quality-card strong {
   font-size: 12px;

@@ -4,10 +4,17 @@ import { process } from "../data";
 import { pageText } from "../editor-fields";
 import ServiceDetailSlider from "../components/service-detail-slider";
 import { services } from "../services-data";
-export const metadata = { title: "Dịch vụ cung ứng suất ăn doanh nghiệp" };
+import { editorContent } from "../editor-content";
+import { sortItems } from "../site-customization";
+import OrderedMain from "../components/ordered-main";
+export const metadata = { title: "Giải pháp cung ứng suất ăn doanh nghiệp" };
 export default function ServicesPage() {
   return (
-    <main id="top">
+    <OrderedMain
+      id="top"
+      page="services"
+      order={editorContent.layout?.sections?.services}
+    >
       <PageIntro
         eyebrow="DỊCH VỤ CUNG ỨNG"
         descriptionEditorId="solutions.intro.description"
@@ -25,12 +32,26 @@ export default function ServicesPage() {
       >
         {pageText["solutions.intro.description"]}
       </PageIntro>
-      <div className="wrap">
-        {services.map((s) => (
-          <section id={s.id} key={s.id} className="service-detail">
+      <div
+        className="wrap"
+        data-layout-section="details"
+        data-theme-block="services.details"
+        data-layout-group="services.details"
+      >
+        {sortItems(
+          services,
+          editorContent.layout?.items?.["services.details"],
+          (service) => service.id,
+        ).map((s, index) => (
+          <section
+            id={s.id}
+            key={s.id}
+            className="service-detail"
+            data-layout-item={s.id}
+          >
             <ServiceDetailSlider group={s.group} title={s.title} />
             <div>
-              <Eyebrow>DỊCH VỤ {s.n}</Eyebrow>
+              <Eyebrow>GIẢI PHÁP {String(index + 1).padStart(2, "0")}</Eyebrow>
               <h2 data-editor-id={`services.${s.id}.title`}>{s.title}</h2>
               <p data-editor-id={`services.${s.id}.description`}>
                 {s.description}
@@ -53,15 +74,25 @@ export default function ServicesPage() {
           </section>
         ))}
       </div>
-      <section className="section process-section">
+      <section
+        className="section process-section"
+        data-layout-section="process"
+        data-theme-block="services.process"
+      >
         <div className="wrap">
           <Eyebrow>TỪ NHU CẦU ĐẾN HỢP TÁC</Eyebrow>
           <h2>{pageText["solutions.process.heading"]}</h2>
-          <div className="process-grid">
-            {process.map(([n, t, d]) => (
-              <div className="process-step" key={n}>
+          <div className="process-grid" data-layout-group="shared.process">
+            {sortItems(
+              process,
+              editorContent.layout?.items?.["shared.process"],
+              (step) => step[0],
+            ).map(([n, t, d], index) => (
+              <div className="process-step" key={n} data-layout-item={n}>
                 <div className="step-top">
-                  <span>{n}</span>
+                  <span data-layout-number>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                 </div>
                 <h3>{t}</h3>
                 <p>{d}</p>
@@ -70,6 +101,6 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
-    </main>
+    </OrderedMain>
   );
 }

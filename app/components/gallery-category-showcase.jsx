@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { collectiveShowcasePhotos, galleryShowcase } from "../data";
 import { Modal } from "./site";
-import { editableImage, editableSliderImage } from "../editor-content";
+import { editableImage, editableSliderImage, editorContent } from "../editor-content";
+import { sortItems } from "../site-customization";
 
 const video = {
   src: "/assets/video-gioi-thieu-thuy-luan.mp4",
@@ -25,8 +26,8 @@ export default function GalleryCategoryShowcase({ homePage = false }) {
 
   return (
     <>
-      <div className="photo-grid preview gallery-category-showcase">
-        {galleryShowcase.map((category) => {
+      <div className="photo-grid preview gallery-category-showcase" data-layout-group="shared.gallery">
+        {sortItems(galleryShowcase, editorContent.layout?.items?.["shared.gallery"], (category) => category.slug).map((category) => {
           const photos =
             homePage && category.slug === "team-activities"
               ? collectiveShowcasePhotos
@@ -37,6 +38,7 @@ export default function GalleryCategoryShowcase({ homePage = false }) {
               href={`/galleries/?category=${category.slug}`}
               aria-label={`Xem thư viện ${category.label}`}
               key={category.slug}
+              data-layout-item={category.slug}
             >
               {photos.map((photo, index) => (
                 <img

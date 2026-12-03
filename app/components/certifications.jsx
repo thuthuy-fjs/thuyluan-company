@@ -10,7 +10,7 @@ import {
 import { certificates } from "../data";
 import { Modal, Eyebrow } from "./site";
 
-export default function Certifications() {
+export default function Certifications({ layoutId, themeBlock }) {
   const [active, setActive] = useState(null);
   const [showAll, setShowAll] = useState(false);
   const visibleCertificates = showAll ? certificates : certificates.slice(0, 10);
@@ -31,7 +31,7 @@ export default function Certifications() {
   }, [active]);
   const selected = active !== null ? certificates[active] : null;
   return (
-    <section id="certificates" className="certificates-section section wrap">
+    <section id="certificates" className="certificates-section section wrap" data-layout-section={layoutId} data-theme-block={themeBlock}>
       <div className="section-heading">
         <div>
           <Eyebrow>HỒ SƠ</Eyebrow>

@@ -9,6 +9,7 @@ export default function FloatingContact() {
   const [footerVisible, setFooterVisible] = useState(false);
 
   useEffect(() => {
+    document.documentElement.dataset.siteHydrated = "true";
     const footer = document.querySelector(".site-footer");
     if (!footer) return;
 

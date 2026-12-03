@@ -5,6 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import { solutionPhotos, solutionSlideInterval } from "../solution-photos";
 import { pageText } from "../editor-fields";
 import { editableSliderImage } from "../editor-content";
+import { editorContent } from "../editor-content";
+import { sortItems } from "../site-customization";
 
 const solutions = [
   {
@@ -33,7 +35,7 @@ const solutions = [
   },
 ];
 
-function SolutionCard({ solution }) {
+function SolutionCard({ solution, index }) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -53,6 +55,7 @@ function SolutionCard({ solution }) {
       href={`/services/#${solution.id}`}
       className="solution-card"
       data-solution={solution.id}
+      data-layout-item={solution.id}
     >
       <div className="solution-image">
         {solution.photos.map((photo, index) => (
@@ -73,7 +76,7 @@ function SolutionCard({ solution }) {
             />
           </div>
         ))}
-        <span>{solution.number} / GIẢI PHÁP</span>
+        <span data-layout-number data-layout-number-suffix=" / GIẢI PHÁP">{String(index + 1).padStart(2, "0")} / GIẢI PHÁP</span>
         <span className="solution-slide-progress" aria-hidden="true">
           {solution.photos.map((_, index) => (
             <i className={index === active ? "is-active" : ""} key={index} />
@@ -91,9 +94,9 @@ function SolutionCard({ solution }) {
 
 export default function SolutionCards() {
   return (
-    <div className="solution-grid">
-      {solutions.map((solution) => (
-        <SolutionCard key={solution.id} solution={solution} />
+    <div className="solution-grid" data-layout-group="home.solutions">
+      {sortItems(solutions, editorContent.layout?.items?.["home.solutions"], (solution) => solution.id).map((solution, index) => (
+        <SolutionCard key={solution.id} solution={solution} index={index} />
       ))}
     </div>
   );

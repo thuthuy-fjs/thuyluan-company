@@ -20,7 +20,7 @@ export default function ContactPage() {
       >
         {pageText["contact.intro.description"]}
       </PageIntro>
-      <div className="contact-layout wrap">
+      <div className="contact-layout wrap" data-theme-block="contact.details">
         <aside className="contact-sidebar">
           <Eyebrow>CHÚNG TÔI SẴN SÀNG LẮNG NGHE</Eyebrow>
           <h2>

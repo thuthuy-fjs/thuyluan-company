@@ -53,7 +53,7 @@ export default function Catalog() {
   const currentPage = Math.min(page, pages);
   const visible = filtered.slice((currentPage - 1) * 9, currentPage * 9);
   return (
-    <div className="wrap">
+    <div className="wrap" data-theme-block="menus.catalog">
       <div className="filter-toolbar">
         <div className="catalog-controls">
           <label className="search-field">

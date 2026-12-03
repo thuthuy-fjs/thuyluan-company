@@ -19,11 +19,13 @@ import FeaturedMealsSlider from "./components/featured-meals-slider";
 import HeroSlider from "./components/hero-slider";
 import SolutionCards from "./components/solution-cards";
 import CoreValuesBoard from "./components/core-values-board";
+import OrderedMain from "./components/ordered-main";
+import { sortItems } from "./site-customization";
 
 export default function Home() {
   return (
-    <main id="top">
-      <section id="main" className="hero hero-contained">
+    <OrderedMain id="top" page="home" order={editorContent.layout?.sections?.home}>
+      <section id="main" className="hero hero-contained" data-theme-block="home.hero">
         <div className="hero-copy">
           <Eyebrow>{pageText["home.hero.eyebrow"]}</Eyebrow>
           <h1>
@@ -53,7 +55,7 @@ export default function Home() {
         <HeroSlider />
       </section>
 
-      <section id="intro" className="intro-strip wrap">
+      <section id="intro" className="intro-strip wrap" data-layout-section="intro" data-theme-block="home.intro">
         <p>
           {pageText["home.intro"]}
         </p>
@@ -75,7 +77,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="solutions-section section wrap" id="solutions">
+      <section className="solutions-section section wrap" id="solutions" data-layout-section="solutions" data-theme-block="home.solutions">
         <div className="section-heading">
           <div>
             <Eyebrow>GIẢI PHÁP CHO DOANH NGHIỆP</Eyebrow>
@@ -92,7 +94,7 @@ export default function Home() {
         <SolutionCards />
       </section>
 
-      <section className="promise-section">
+      <section className="promise-section" data-layout-section="promise" data-theme-block="home.promise">
         <div className="promise-copy">
           <h2>Sứ mệnh &amp; Tầm nhìn</h2>
           <div className="promise-direction">
@@ -135,7 +137,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="menu" className="section wrap menu-section">
+      <section id="menu" className="section wrap menu-section" data-layout-section="menu" data-theme-block="home.menu">
         <div className="section-heading">
           <div>
             <Eyebrow>ĐA DẠNG MỖI NGÀY</Eyebrow>
@@ -169,7 +171,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="process" className="process-section section">
+      <section id="process" className="process-section section" data-layout-section="process" data-theme-block="home.process">
         <div className="wrap">
           <div className="section-heading">
             <div>
@@ -188,11 +190,11 @@ export default function Home() {
             <span>Hành trình hợp tác</span>
             <small>4 bước</small>
           </div>
-          <div className="process-grid">
-            {process.map(([n, t, d]) => (
-              <div className="process-step" key={n}>
+          <div className="process-grid" data-layout-group="shared.process">
+            {sortItems(process, editorContent.layout?.items?.["shared.process"], (step) => step[0]).map(([n, t, d], index) => (
+              <div className="process-step" key={n} data-layout-item={n}>
                 <span className="step-top">
-                  <span>{n}</span>
+                  <span data-layout-number>{String(index + 1).padStart(2, "0")}</span>
                   <ArrowUpRight size={22} />
                 </span>
                 <h3>{t}</h3>
@@ -203,7 +205,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section wrap gallery-section">
+      <section className="section wrap gallery-section" data-layout-section="gallery" data-theme-block="home.gallery">
         <div className="section-heading">
           <div>
             <Eyebrow>TỪ NHỮNG ĐIỀU THỰC TẾ</Eyebrow>
@@ -221,9 +223,9 @@ export default function Home() {
         <GalleryCategoryShowcase homePage />
       </section>
 
-      <Certifications />
+      <Certifications layoutId="certificates" themeBlock="home.certificates" />
 
-      <section className="document-section wrap">
+      <section className="document-section wrap" data-layout-section="documents" data-theme-block="home.documents">
         <div>
           <Eyebrow>HIỂU CÁCH CHÚNG TÔI LÀM VIỆC</Eyebrow>
           <h2>
@@ -247,7 +249,7 @@ export default function Home() {
         <DocumentLibrary />
       </section>
 
-      <section className="section wrap news-section">
+      <section className="section wrap news-section" data-layout-section="news" data-theme-block="home.news">
         <div className="section-heading">
           <div>
             <Eyebrow>GÓC CHIA SẺ</Eyebrow>
@@ -262,9 +264,9 @@ export default function Home() {
             <ArrowUpRight size={18} />
           </a>
         </div>
-        <div className="news-grid">
-          {articles.map((a) => (
-            <a href={`/news/${a.slug}/`} className="news-card" key={a.slug}>
+        <div className="news-grid" data-layout-group="home.news">
+          {sortItems(articles, editorContent.layout?.items?.["home.news"], (article) => article.slug).map((a) => (
+            <a href={`/news/${a.slug}/`} className="news-card" key={a.slug} data-layout-item={a.slug}>
               <div className="news-image">
                 <img
                   src={a.image}
@@ -285,7 +287,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="faq" className="faq-section wrap section">
+      <section id="faq" className="faq-section wrap section" data-layout-section="faq" data-theme-block="home.faq">
         <div>
           <Eyebrow>TRƯỚC KHI BẮT ĐẦU</Eyebrow>
           <h2>
@@ -322,6 +324,6 @@ export default function Home() {
           ]}
         />
       </section>
-    </main>
+    </OrderedMain>
   );
 }

@@ -24,7 +24,7 @@ export default async function MealPage({ params }) {
       <PageIntro eyebrow="THỰC ĐƠN THAM KHẢO" title={meal.name} compact>
         {meal.description}
       </PageIntro>
-      <div className="meal-detail wrap">
+      <div className="meal-detail wrap" data-theme-block="menus.detail">
         <div className="meal-detail-photo">
           <img src={meal.image} alt={meal.name} width="960" height="720" />
         </div>
@@ -70,7 +70,7 @@ export default async function MealPage({ params }) {
           </a>
         </div>
       </div>
-      <section className="related-section section wrap">
+      <section className="related-section section wrap" data-theme-block="menus.related">
         <div className="section-heading">
           <div>
             <Eyebrow>THÊM GỢI Ý CHO BẠN</Eyebrow>
