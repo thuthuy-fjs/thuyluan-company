@@ -857,7 +857,9 @@ test("admin edits the live page, saves a draft, then publishes", async ({
     expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
   }
   await page.getByRole("button", { name: "Xuất bản" }).click();
-  await expect(page.getByText(/Đã xuất bản publish1/)).toBeVisible();
+  await expect(
+    page.getByText("Website sẽ cập nhật sau khi build và triển khai xong."),
+  ).toBeVisible();
 });
 
 test("admin previews and saves colors without a separate layout panel", async ({

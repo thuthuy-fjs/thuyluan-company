@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { articles, meals } from "../data";
 import { sliderSlotLabel } from "../slider-slots";
+import ImageSelect from "./image-select";
 import {
   blockCss,
   itemGroups,
@@ -38,6 +39,7 @@ export default function VisualEditor({
   onChange,
   buttons,
   onButtonChange,
+  onImageChange,
   onImageUpload,
   onSliderUpload,
   onSliderChange,
@@ -238,10 +240,7 @@ export default function VisualEditor({
         } else if (media.some((item) => item.id === currentId)) {
           event.preventDefault();
           event.stopPropagation();
-          const currentItem = media.find((item) => item.id === currentId);
-          setSelectedImageId(
-            currentItem?.category === "Logo" ? originalId : currentId,
-          );
+          setSelectedImageId(originalId);
           setSelectedId("");
           setSelectedButton("");
           setSelectedSlider("");
@@ -499,7 +498,7 @@ export default function VisualEditor({
       const view = doc.defaultView;
       const stopAutoScroll = () => {
         dragPoint = null;
-        if (scrollFrame) view.cancelAnimationFrame(scrollFrame);
+        if (scrollFrame) view.clearTimeout(scrollFrame);
         scrollFrame = 0;
       };
       const clearTarget = () => {
@@ -571,11 +570,9 @@ export default function VisualEditor({
         const speed = scrollSpeed();
         const scroller = doc.scrollingElement;
         if (!speed || !scroller) return;
-        const before = scroller.scrollTop;
-        scroller.scrollTop += speed;
-        if (scroller.scrollTop === before) return;
+        scroller.scrollTo({ top: scroller.scrollTop + speed, behavior: "instant" });
         showTarget(doc.elementFromPoint(dragPoint.x, dragPoint.y));
-        scrollFrame = view.requestAnimationFrame(autoScroll);
+        scrollFrame = view.setTimeout(autoScroll, 30);
       };
       const select = (handle) => {
         clearSource();
@@ -648,7 +645,7 @@ export default function VisualEditor({
           event.dataTransfer.dropEffect = "move";
         }
         if (!scrollFrame && scrollSpeed())
-          scrollFrame = view.requestAnimationFrame(autoScroll);
+          scrollFrame = view.setTimeout(autoScroll, 30);
       };
       const onDrop = (event) => {
         const destination = matchingTarget(event.target);
@@ -657,7 +654,17 @@ export default function VisualEditor({
           move(destination);
         } else clearSource();
       };
-      const onOuterDragOver = () => stopAutoScroll();
+      const onOuterDragOver = (event) => {
+        const rect = frameRef.current?.getBoundingClientRect();
+        if (
+          !rect ||
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          stopAutoScroll();
+      };
       const onClick = (event) => {
         const handle = event.target?.closest?.(".admin-drag-handle");
         if (handle) {
@@ -968,6 +975,14 @@ export default function VisualEditor({
               ? "Logo website"
               : selectedImageItem?.title || "Ảnh đang chọn"}
           </small>
+          {!selectedImageIsLogo && (
+            <ImageSelect
+              key={selectedImageId}
+              images={eligibleImages}
+              value={replacements[selectedImageId] || ""}
+              onChange={(id) => onImageChange?.(selectedImageId, id)}
+            />
+          )}
           <label className="admin-image-picker">
             {selectedImageIsLogo ? "Chọn logo mới" : "Chọn ảnh thay thế"}
             <input

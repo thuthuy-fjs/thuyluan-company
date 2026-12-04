@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { PageIntro } from "../components/site";
 import { articles } from "../data";
 import { editorContent } from "../editor-content";
+import { pageText } from "../editor-fields";
 import { sortItems } from "../site-customization";
 export const metadata = { title: "Góc chia sẻ về suất ăn doanh nghiệp" };
 export default function NewsPage() {

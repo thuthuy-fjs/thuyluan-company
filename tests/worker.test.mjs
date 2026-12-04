@@ -307,7 +307,7 @@ test("saving a draft updates every mapped photo use without changing published",
           text: {},
           uploads: [],
           deletes: ["old.webp"],
-          replacements: {},
+          replacements: { "old.webp": "similar.webp" },
           theme: {
             global: { background: "#123456" },
             blocks: { "home.solutions": { background: "#abcdef" } },
@@ -356,7 +356,9 @@ test("saving a draft updates every mapped photo use without changing published",
       tree.find((item) => item.path === "public/assets/old.webp").sha,
       null,
     );
+    content.images = {};
     content.sliderImages = {};
+    content.galleryAdditions = [];
     const unused = await handleAdmin(
       adminRequest(
         "draft",

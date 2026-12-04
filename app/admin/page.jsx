@@ -13,6 +13,8 @@ import VisualEditor from "./visual-editor";
 import CertificateManager from "./certificate-manager";
 import { prepareImage } from "./prepare-image";
 import { imageUsage } from "../image-usage";
+import { ColorEditor } from "./design-editor";
+import { normalizeTheme } from "../site-customization";
 
 const fields = getEditableFields();
 const bundledMediaIds = new Set(bundledMedia.map((item) => item.id));
@@ -95,6 +97,27 @@ const asBase64 = (file) =>
     reader.onerror = () => reject(new Error("Không đọc được ảnh."));
     reader.readAsDataURL(file);
   });
+const draftKeys = [
+  "text", "buttons", "theme", "layout", "sliders", "certificates",
+  "mediaDraft", "replacements", "deletes", "uploads",
+];
+const sameDraft = (left, right) =>
+  draftKeys.every((key) => left[key] === right[key]);
+const changedLeaves = (before, after, path = "") => {
+  if (before === after) return [];
+  if (before && after && !Array.isArray(before) && !Array.isArray(after) && typeof before === "object" && typeof after === "object") {
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])].flatMap((key) =>
+      changedLeaves(before[key], after[key], `${path}.${key}`),
+    );
+  }
+  return [path];
+};
+const mergeableEdit = (before, after) => {
+  const changed = draftKeys.filter((key) => before[key] !== after[key]);
+  if (changed.length !== 1 || !["text", "buttons", "theme", "mediaDraft"].includes(changed[0])) return null;
+  const leaves = changedLeaves(before[changed[0]], after[changed[0]]);
+  return leaves.length === 1 ? `${changed[0]}${leaves[0]}` : null;
+};
 
 export default function AdminPage() {
   const uploadButtonRef = useRef(null);
@@ -150,7 +173,6 @@ export default function AdminPage() {
       certificates: certificateDraft,
       mediaDraft,
       replacements,
-      autoReplacements,
       deletes,
       uploads,
     }),
@@ -163,7 +185,6 @@ export default function AdminPage() {
       certificateDraft,
       mediaDraft,
       replacements,
-      autoReplacements,
       deletes,
       uploads,
     ],
@@ -231,7 +252,6 @@ export default function AdminPage() {
     setCertificateDraft(snapshot.certificates);
     setMediaDraft(snapshot.mediaDraft);
     setReplacements(snapshot.replacements);
-    setAutoReplacements(snapshot.autoReplacements);
     setDeletes(snapshot.deletes);
     setUploads(snapshot.uploads);
     setMessage("");
@@ -340,6 +360,8 @@ export default function AdminPage() {
   };
   const logout = async () => {
     await api("logout", { method: "POST" }).catch(() => {});
+    releaseAllPreviews();
+    resetHistory();
     setState(null);
     setPhase("login");
     setPin("");
@@ -397,11 +419,9 @@ export default function AdminPage() {
           title: originalFile.name.replace(/\.[^.]+$/, ""),
         });
       }
+      next.forEach((item) => previewUrlsRef.current.add(item.preview));
       setUploads((items) => [
-        ...items.filter((item) => {
-          if (item.id === previousUploadId) URL.revokeObjectURL(item.preview);
-          return item.id !== previousUploadId;
-        }),
+        ...items.filter((item) => item.id !== previousUploadId),
         ...next,
       ]);
       if (sliderSlot && next[0])
@@ -442,12 +462,7 @@ export default function AdminPage() {
     const replacedOldIds = Object.keys(replacements).filter(
       (oldId) => replacements[oldId] === id,
     );
-    setUploads((items) =>
-      items.filter((item) => {
-        if (item.id === id) URL.revokeObjectURL(item.preview);
-        return item.id !== id;
-      }),
-    );
+    setUploads((items) => items.filter((item) => item.id !== id));
     setReplacements((old) =>
       Object.fromEntries(
         Object.entries(old).filter(([, target]) => target !== id),
@@ -536,6 +551,7 @@ export default function AdminPage() {
       try {
         const prepared = await prepareImage(file, "Chứng chỉ – Chứng nhận");
         const preview = URL.createObjectURL(prepared.file);
+        previewUrlsRef.current.add(preview);
         setUploads((items) =>
           items.map((item) =>
             item.id === oldId
@@ -548,7 +564,6 @@ export default function AdminPage() {
               : item,
           ),
         );
-        URL.revokeObjectURL(pending.preview);
         nextId = oldId;
       } catch (error) {
         setMessage(error.message);
@@ -712,6 +727,12 @@ export default function AdminPage() {
       JSON.stringify(buttonsDraft[id]) !==
       JSON.stringify(withButtons(state?.content.buttons)[id]),
   );
+  const changedTheme =
+    JSON.stringify(themeDraft) !==
+    JSON.stringify(normalizeTheme(state?.content.theme));
+  const changedLayout =
+    JSON.stringify(layoutDraft) !==
+    JSON.stringify(state?.content.layout || { sections: {}, items: {} });
   const changedSlides = [
     ...new Set([
       ...Object.keys(sliderDraft),
@@ -765,6 +786,8 @@ export default function AdminPage() {
     changedButtons.length +
     changedSlides.length +
     Number(changedCertificates) +
+    Number(changedTheme) +
+    Number(changedLayout) +
     uploads.length +
     deletes.length +
     Object.keys(replacements).length +
@@ -789,6 +812,8 @@ export default function AdminPage() {
         basePublishedHead: state.publishedHead,
         text: textDraft,
         buttons: buttonsDraft,
+        theme: themeDraft,
+        layout: layoutDraft,
         sliderImages: sliderDraft,
         certificates: certificateDraft.map((item) => ({
           ...item,
@@ -800,16 +825,19 @@ export default function AdminPage() {
         uploads: fileData,
       }),
     });
-    uploads.forEach((item) => URL.revokeObjectURL(item.preview));
+    const next = await api("state");
+    releaseAllPreviews();
+    resetHistory();
     setUploads([]);
     setDeletes([]);
     setReplacements({});
     setDeleteUsage({});
     setMediaDraft({});
-    const next = await api("state");
     setState(availableState(next));
     setTextDraft(next.content.text || {});
     setButtonsDraft(withButtons(next.content.buttons));
+    setThemeDraft(normalizeTheme(next.content.theme));
+    setLayoutDraft(next.content.layout || { sections: {}, items: {} });
     setSliderDraft(next.content.sliderImages || {});
     setCertificateDraft(next.content.certificates || baseCertificates);
     return { result, next };
@@ -843,9 +871,13 @@ export default function AdminPage() {
         }),
       });
       const next = await api("state");
+      releaseAllPreviews();
+      resetHistory();
       setState(availableState(next));
       setTextDraft(next.content.text || {});
       setButtonsDraft(withButtons(next.content.buttons));
+      setThemeDraft(normalizeTheme(next.content.theme));
+      setLayoutDraft(next.content.layout || { sections: {}, items: {} });
       setSliderDraft(next.content.sliderImages || {});
       setCertificateDraft(next.content.certificates || baseCertificates);
       setMessage("Website sẽ cập nhật sau khi build và triển khai xong.");
@@ -941,6 +973,12 @@ export default function AdminPage() {
             Hình ảnh
           </button>
           <button
+            className={tab === "colors" ? "active" : ""}
+            onClick={() => setTab("colors")}
+          >
+            Màu sắc
+          </button>
+          <button
             className={tab === "preview" ? "active" : ""}
             onClick={() => setTab("preview")}
           >
@@ -996,9 +1034,7 @@ export default function AdminPage() {
               return next;
             })
           }
-          onImageUpload={(id, files) =>
-            addFiles(files, id, "", "Khác", false, true)
-          }
+          onImageUpload={uploadImageFromContent}
           onSliderUpload={(slot, id, files) =>
             addFiles(files, id, slot, "Khác", false, true)
           }
@@ -1014,7 +1050,30 @@ export default function AdminPage() {
           replacements={previewReplacements}
           media={media}
           deletedIds={deletes}
+          theme={themeDraft}
+          layout={layoutDraft}
+          onLayoutChange={setLayoutDraft}
         />
+      )}
+      {tab === "colors" && (
+        <>
+          <ColorEditor theme={themeDraft} onChange={setThemeDraft} onSelectBlock={openDesignPage} />
+          <VisualEditor
+            key={`colors-${designView.nonce}`}
+            initialPage={designView.page}
+            fields={fields}
+            savedText={state.content.text || {}}
+            publishedText={state.publishedContent?.text || {}}
+            draftText={textDraft}
+            buttons={buttonsDraft}
+            sliderImages={sliderDraft}
+            replacements={previewReplacements}
+            media={media}
+            theme={themeDraft}
+            layout={layoutDraft}
+            readOnly
+          />
+        </>
       )}
       {tab === "media" && (
         <div className="admin-media-panel">
@@ -1429,8 +1488,17 @@ export default function AdminPage() {
             sliderImages={sliderDraft}
             replacements={previewReplacements}
             media={media}
+            theme={themeDraft}
+            layout={layoutDraft}
             readOnly
           />
+          <h3>Màu sắc và bố cục</h3>
+          <p>
+            {changedTheme ? "Bảng màu đã chỉnh sửa. " : ""}
+            {changedLayout
+              ? "Thứ tự khối hoặc mục đã chỉnh sửa."
+              : "Không có thay đổi bố cục mới."}
+          </p>
           <h3>Nút ({previewButtons.length})</h3>
           {previewButtons.map((id) => (
             <div className="admin-preview-row" key={id}>
@@ -1543,6 +1611,22 @@ export default function AdminPage() {
               : "Draft và Published đã đồng bộ"}
         </span>
         <div className="admin-publish-actions">
+          <button
+            type="button"
+            className="admin-undo-button"
+            onClick={undoDraft}
+            disabled={busy || !historyDepth}
+          >
+            ↶ Hoàn tác bước trước
+          </button>
+          <button
+            type="button"
+            className="admin-reset-button"
+            onClick={restoreAllDraft}
+            disabled={busy || !changes}
+          >
+            Khôi phục tất cả
+          </button>
           <button type="button" onClick={saveDraft} disabled={busy || !changes}>
             {busy ? "Đang xử lý…" : "Lưu nháp"}
           </button>
